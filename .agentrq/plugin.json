@@ -1,0 +1,9 @@
+{
+  "name": "rust-skills",
+  "description": "Rust rules for writing, reviewing, and refactoring Rust code.",
+  "capabilities": {
+    "skills": [
+      { "id": "rust-skills", "path": "SKILL.md" }
+    ]
+  }
+}
