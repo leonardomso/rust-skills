@@ -3,7 +3,19 @@
   "description": "Rust rules for writing, reviewing, and refactoring Rust code.",
   "capabilities": {
     "skills": [
-      { "id": "rust-skills", "path": "SKILL.md" }
+      {
+        "id": "rust-skills",
+        "path": "SKILL.md",
+        "exclude": [
+          "checks/",
+          "AGENTS.md",
+          "CHANGELOG.md",
+          "CLAUDE.md",
+          "CONTRIBUTING.md",
+          "LICENSE",
+          "README.md"
+        ]
+      }
     ]
   }
 }
