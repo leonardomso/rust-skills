@@ -4,7 +4,7 @@
 
 ## Why It Matters
 
-By default, serde silently discards any key in the input that doesn't match a struct field. For user-facing config files and strict API contracts this is dangerous: a typo like `"timout_secs"` passes validation without error, and the intended field is simply never set. `#[serde(deny_unknown_fields)]` turns unrecognized keys into hard errors, surfacing mistakes immediately.
+By default, serde silently discards any key in the input that doesn't match a struct field. For user-facing config files and strict API contracts this is dangerous: a typo like `"timout_secs"` for a field with a default passes validation without error, and the intended field is simply never set. `#[serde(deny_unknown_fields)]` turns unrecognized keys into hard errors, surfacing mistakes immediately.
 
 ## Bad
 
@@ -16,6 +16,7 @@ use serde_json;
 struct ServerConfig {
     host: String,
     port: u16,
+    #[serde(default)]
     timeout_secs: u64,
 }
 
@@ -38,6 +39,7 @@ use serde_json;
 struct ServerConfig {
     host: String,
     port: u16,
+    #[serde(default)]
     timeout_secs: u64,
 }
 

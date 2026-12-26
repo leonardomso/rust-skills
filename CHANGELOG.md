@@ -13,6 +13,9 @@ semantic versioning for the rule set.
   with flattened maps and enums, errors without the expected-field list or the
   key's position, no effect on the flattened struct) and drop the two-pass
   workaround, which runs the same code.
+- `serde-deny-unknown-fields`: the Bad example's typo now hits a field with a
+  default, so it is silently ignored as the rule says, instead of failing with
+  `missing field`.
 
 ## [1.7.0]
 
