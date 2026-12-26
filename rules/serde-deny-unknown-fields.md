@@ -4,7 +4,7 @@
 
 ## Why It Matters
 
-By default, serde silently discards any key in the input that doesn't match a struct field. For user-facing config files and strict API contracts this is dangerous: a typo like `"timout_secs"` passes validation without error, and the intended field is simply never set. `#[serde(deny_unknown_fields)]` turns unrecognized keys into hard errors, surfacing mistakes immediately.
+By default, serde silently discards any key in the input that doesn't match a struct field. For user-facing config files and strict API contracts this is dangerous: a typo like `"timout_secs"` for a field with a default passes validation without error, and the intended field is simply never set. `#[serde(deny_unknown_fields)]` turns unrecognized keys into hard errors, surfacing mistakes immediately.
 
 ## Bad
 
@@ -16,6 +16,7 @@ use serde_json;
 struct ServerConfig {
     host: String,
     port: u16,
+    #[serde(default)]
     timeout_secs: u64,
 }
 
@@ -38,6 +39,7 @@ use serde_json;
 struct ServerConfig {
     host: String,
     port: u16,
+    #[serde(default)]
     timeout_secs: u64,
 }
 
@@ -66,7 +68,14 @@ fn main() {
 
 ## Caveats
 
-`#[serde(deny_unknown_fields)]` is **incompatible with `#[serde(flatten)]`** on the same struct. `flatten` needs to pass unmatched keys down to the flattened field; `deny_unknown_fields` intercepts them first. If you need both behaviors, split the struct or use a two-pass approach (deserialize into a `serde_json::Value`, then convert).
+serde does not support `#[serde(deny_unknown_fields)]` together with `#[serde(flatten)]`, **neither on the outer struct nor on the flattened one** (serde's attribute docs). It still compiles. A struct with a flattened field buffers every key that is not one of its own fields, lets the flattened fields take theirs, and only then does `deny_unknown_fields` on the outer struct reject the first key left in the buffer. That costs:
+
+- A flattened map, `untagged` or internally tagged enum, or struct that itself flattens reads the buffer without taking its keys, so they stay "unknown" and valid input is refused (serde-rs/serde#1358, #1547, #1600). With a `HashMap` catch-all, every extra key is refused.
+- The error comes after the whole map is read: `` unknown field `x` `` without the `` expected `a` or `b` `` list, reported at the end of the object (JSON) or at the table (TOML) instead of at the key. A misspelt required key is reported as `` missing field `a` ``.
+- Values of flattened fields are read back from the buffer, which has no positions, so their errors lose the value's location too.
+- On the flattened struct, `deny_unknown_fields` catches nothing: it is only shown its own keys (if it flattens too, it is shown all the rest, and refuses keys meant for flattened fields declared after it).
+
+To reject unknown keys with serde's full errors, list the fields in the struct instead of flattening. To accept extra keys, keep the flattened `HashMap` without `deny_unknown_fields` and check its keys yourself.
 
 ## See Also
 
