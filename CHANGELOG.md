@@ -4,6 +4,16 @@ All notable changes to this skill are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
 semantic versioning for the rule set.
 
+## [Unreleased]
+
+### Fixed
+- `serde-deny-unknown-fields` and `serde-flatten`: `deny_unknown_fields` does
+  not intercept keys before `flatten`; it rejects the keys left over after the
+  flattened fields. The caveats now say what that costs (refused valid input
+  with flattened maps and enums, errors without the expected-field list or the
+  key's position, no effect on the flattened struct) and drop the two-pass
+  workaround, which runs the same code.
+
 ## [1.7.0]
 
 Documentation pass for agents. Now 268 rules across 26 categories.

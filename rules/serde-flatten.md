@@ -76,8 +76,8 @@ struct FlexibleConfig {
 
 ## Caveats
 
-- `#[serde(flatten)]` is **incompatible with `#[serde(deny_unknown_fields)]`** on the same struct. The two attributes conflict because `flatten` needs to forward unrecognized keys.
-- Flattening uses a less efficient internal deserialization path (content buffering) compared to normal struct deserialization. Avoid it on extremely hot deserialization paths.
+- serde does not support `#[serde(flatten)]` together with `#[serde(deny_unknown_fields)]`, **neither on the outer struct nor on the flattened one**. The outer struct's check runs after the flattened fields, so keys that a flattened map or `untagged` or internally tagged enum reads but does not take are refused, and on the flattened struct the attribute catches nothing. See [serde-deny-unknown-fields](serde-deny-unknown-fields.md).
+- Flattening uses a less efficient internal deserialization path (content buffering) compared to normal struct deserialization. Avoid it on extremely hot deserialization paths. The buffer has no positions, so errors in flattened values point at the end of the object or at the enclosing table instead of at the value.
 - `flatten` does not work with non-self-describing formats like `bincode` that don't support maps with arbitrary keys.
 
 ## See Also
